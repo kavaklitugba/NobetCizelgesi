@@ -1,0 +1,167 @@
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nöbet Çizelgesi — Giriş</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e0f2fe 0%, #d1fae5 50%, #e0f2fe 100%);
+            padding: 1rem;
+        }
+        .login-wrapper {
+            width: 100%;
+            max-width: 420px;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(14,165,233,.15), 0 4px 16px rgba(0,0,0,.06);
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+            padding: 2.5rem 2rem 2rem;
+            text-align: center;
+            color: #fff;
+        }
+        .login-header .brand-icon {
+            width: 68px; height: 68px;
+            background: rgba(255,255,255,.2);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            backdrop-filter: blur(4px);
+        }
+        .login-header h1 { font-size: 1.4rem; font-weight: 700; margin: 0 0 .25rem; }
+        .login-header p  { font-size: .85rem; opacity: .85; margin: 0; }
+        .login-body { padding: 2rem; }
+        .form-label { font-weight: 600; font-size: .875rem; color: #374151; }
+        .form-control {
+            border-radius: 10px;
+            border: 1.5px solid #e5e7eb;
+            padding: .65rem 1rem;
+            font-size: .9rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14,165,233,.12);
+        }
+        .input-group-text {
+            border-radius: 10px 0 0 10px;
+            border: 1.5px solid #e5e7eb;
+            background: #f8fafc;
+            color: #6b7280;
+        }
+        .input-group .form-control { border-radius: 0 10px 10px 0; }
+        .btn-login {
+            background: linear-gradient(135deg, #0ea5e9, #10b981);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            padding: .75rem;
+            font-size: 1rem;
+            transition: opacity .2s, transform .15s;
+            width: 100%;
+        }
+        .btn-login:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+        .alert-danger {
+            border-radius: 10px;
+            border: none;
+            background: #fef2f2;
+            color: #dc2626;
+            font-size: .875rem;
+        }
+        .demo-hint {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            font-size: .8rem;
+            color: #166534;
+            margin-top: 1rem;
+        }
+        .register-link { text-align: center; margin-top: 1rem; font-size: .85rem; color: #6b7280; }
+        .register-link a { color: #0ea5e9; font-weight: 600; text-decoration: none; }
+        .register-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="brand-icon">
+                <i class="fa-solid fa-hospital-user"></i>
+            </div>
+            <h1>Nöbet Çizelgesi</h1>
+            <p>Sağlık Personeli Nöbet Planlama Sistemi</p>
+        </div>
+        <div class="login-body">
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger mb-3">
+                    <i class="fa fa-circle-xmark me-2"></i>@ViewBag.Error
+                </div>
+            }
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success mb-3">
+                    <i class="fa fa-circle-check me-2"></i>@TempData["Success"]
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label">Kullanıcı Adı</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa fa-user"></i></span>
+                        <input type="text" name="username" class="form-control"
+                               placeholder="kullanıcı adınız" autofocus required />
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Şifre</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                        <input type="password" name="password" class="form-control"
+                               placeholder="••••••••" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-login">
+                    <i class="fa fa-right-to-bracket me-2"></i>Giriş Yap
+                </button>
+            </form>
+
+            <div class="demo-hint">
+                <i class="fa fa-circle-info me-1"></i>
+                <strong>Demo:</strong> Kullanıcı adı <code>admin</code> / Şifre <code>admin123</code>
+            </div>
+
+            <div class="register-link">
+                Yeni hesap açmak için <a asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

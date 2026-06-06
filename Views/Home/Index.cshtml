@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var now = DateTime.Now;
+    var culture = new System.Globalization.CultureInfo("tr-TR");
+}
+
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h1 class="page-title"><i class="fa-solid fa-hospital-user me-2 text-primary"></i>Nöbet Çizelgesi</h1>
+            <p class="text-muted mb-0">Sağlık çalışanları için akıllı nöbet planlama sistemi</p>
+        </div>
+        <div class="col-auto">
+            <a asp-controller="Schedule" asp-action="Setup"
+               asp-route-year="@ViewBag.CurrentYear" asp-route-month="@ViewBag.CurrentMonth"
+               class="btn btn-primary btn-lg">
+                <i class="fa fa-plus me-2"></i>Bu Ay Çizelge Oluştur
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon"><i class="fa fa-users"></i></div>
+            <div class="stat-value">@ViewBag.EmployeeCount</div>
+            <div class="stat-label">Aktif Çalışan</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon"><i class="fa fa-calendar-check"></i></div>
+            <div class="stat-value">@(ViewBag.HasCurrentSchedule ? "✓" : "—")</div>
+            <div class="stat-label">Bu Ay Çizelge</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-orange">
+            <div class="stat-icon"><i class="fa fa-calendar-days"></i></div>
+            <div class="stat-value">@now.Day</div>
+            <div class="stat-label">Bugün (@now.ToString("dd MMM", culture))</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon"><i class="fa fa-clock"></i></div>
+            <div class="stat-value">@DateTime.DaysInMonth(now.Year, now.Month)</div>
+            <div class="stat-label">Ay Gün Sayısı</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Hızlı Erişim -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <i class="fa fa-bolt me-2"></i>Hızlı Erişim
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="Schedule" asp-action="Setup"
+                       asp-route-year="@ViewBag.CurrentYear" asp-route-month="@ViewBag.CurrentMonth"
+                       class="btn btn-outline-primary text-start">
+                        <i class="fa fa-calendar-plus me-2"></i>
+                        @ViewBag.MonthName — Aylık Ayarlar
+                    </a>
+                    @if (ViewBag.HasCurrentSchedule)
+                    {
+                        <a asp-controller="Schedule" asp-action="View"
+                           asp-route-year="@ViewBag.CurrentYear" asp-route-month="@ViewBag.CurrentMonth"
+                           class="btn btn-outline-success text-start">
+                            <i class="fa fa-table me-2"></i>Bu Ayın Çizelgesini Görüntüle
+                        </a>
+                        <a asp-controller="Schedule" asp-action="Export"
+                           asp-route-year="@ViewBag.CurrentYear" asp-route-month="@ViewBag.CurrentMonth"
+                           class="btn btn-outline-info text-start">
+                            <i class="fa fa-file-excel me-2"></i>Excel İndir
+                        </a>
+                    }
+                    <a asp-controller="Employee" asp-action="Index" class="btn btn-outline-secondary text-start">
+                        <i class="fa fa-user-plus me-2"></i>Çalışan Yönetimi
+                    </a>
+                    <a asp-controller="Settings" asp-action="Index" class="btn btn-outline-secondary text-start">
+                        <i class="fa fa-gear me-2"></i>Genel Ayarlar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Geçmiş Aylar -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-secondary text-white">
+                <i class="fa fa-clock-rotate-left me-2"></i>Son Aylar
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @foreach (var m in (dynamic)ViewBag.RecentMonths)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fa fa-calendar me-2 text-muted"></i>@m.Name
+                            </span>
+                            <div class="d-flex gap-2 align-items-center">
+                                @if (m.HasSchedule)
+                                {
+                                    <span class="badge bg-success">Hazır</span>
+                                    <a asp-controller="Schedule" asp-action="View"
+                                       asp-route-year="@m.Year" asp-route-month="@m.Month"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                    <a asp-controller="Schedule" asp-action="Export"
+                                       asp-route-year="@m.Year" asp-route-month="@m.Month"
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fa fa-download"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Yok</span>
+                                    <a asp-controller="Schedule" asp-action="Setup"
+                                       asp-route-year="@m.Year" asp-route-month="@m.Month"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa fa-plus"></i>
+                                    </a>
+                                }
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Renk Açıklaması -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header">
+        <i class="fa fa-palette me-2"></i>Renk Açıklaması
+    </div>
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+            <span class="shift-badge shift-8-16">8-16 Sabah</span>
+            <span class="shift-badge shift-16-8">16-8 Nöbet</span>
+            <span class="shift-badge shift-8-24">8-24 Uzatılmış</span>
+            <span class="shift-badge shift-8-8">8-8 (24 Saat)</span>
+            <span class="shift-badge shift-mesai">M Mesai</span>
+            <span class="shift-badge shift-izin">İ İzin</span>
+            <span class="shift-badge shift-ne">NE Nöbet Ertesi</span>
+            <span class="shift-badge shift-tatil">T Tatil/HS</span>
+        </div>
+    </div>
+</div>

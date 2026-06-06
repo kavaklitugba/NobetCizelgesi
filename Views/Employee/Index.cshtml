@@ -1,0 +1,204 @@
+@model List<Employee>
+@{
+    ViewData["Title"] = "Çalışanlar";
+    var workAreas = ViewBag.WorkAreas as List<NobetCizelgesi.Models.WorkArea> ?? new List<NobetCizelgesi.Models.WorkArea>();
+}
+
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h1 class="page-title"><i class="fa fa-users me-2 text-primary"></i>Çalışan Yönetimi</h1>
+            <p class="text-muted mb-0">@Model.Count(e => e.IsActive) aktif, @Model.Count(e => !e.IsActive) pasif çalışan</p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                <i class="fa fa-user-plus me-2"></i>Çalışan Ekle
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Çalışan Listesi -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-primary">
+                    <tr>
+                        <th>#</th>
+                        <th>Ad Soyad</th>
+                        <th>Unvan</th>
+                        <th>Sabit Alan</th>
+                        <th>Durum</th>
+                        <th>Eklenme</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="fa fa-users fa-2x mb-2 d-block"></i>
+                                Henüz çalışan eklenmemiş.
+                            </td>
+                        </tr>
+                    }
+                    @{ int rowNum = 0; }
+                    @foreach (var emp in Model.OrderBy(e => !e.IsActive).ThenBy(e => e.Name))
+                    {
+                        rowNum++;
+                        // Sabit alanın renk bilgisi
+                        var fixedArea = workAreas.FirstOrDefault(a => a.Id == emp.FixedWorkAreaId);
+
+                        <tr class="@(!emp.IsActive ? "table-secondary text-muted" : "")">
+                            <td class="text-muted small">@rowNum</td>
+                            <td>
+                                <span class="fw-semibold">@emp.Name</span>
+                            </td>
+                            <td><span class="text-muted">@(emp.Title ?? "—")</span></td>
+                            <td>
+                                @if (fixedArea != null)
+                                {
+                                    <span class="badge"
+                                          style="background:@fixedArea.Color + '22';color:@fixedArea.Color;border:1px solid @fixedArea.Color;font-weight:600">
+                                        <span class="me-1" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:@fixedArea.Color"></span>
+                                        @fixedArea.Name
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Rotasyonla</span>
+                                }
+                            </td>
+                            <td>
+                                @if (emp.IsActive)
+                                {
+                                    <span class="badge bg-success"><i class="fa fa-circle me-1" style="font-size:8px"></i>Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary"><i class="fa fa-circle me-1" style="font-size:8px"></i>Pasif</span>
+                                }
+                            </td>
+                            <td class="text-muted small">@emp.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary me-1"
+                                        data-bs-toggle="modal" data-bs-target="#editModal-@emp.Id">
+                                    <i class="fa fa-pen"></i>
+                                </button>
+                                <form asp-action="ToggleActive" asp-route-id="@emp.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm @(emp.IsActive ? "btn-outline-warning" : "btn-outline-success") me-1"
+                                            title="@(emp.IsActive ? "Pasif Yap" : "Aktif Yap")">
+                                        <i class="fa @(emp.IsActive ? "fa-ban" : "fa-check")"></i>
+                                    </button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@emp.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('@emp.Name silinsin mi? Bu işlem geri alınamaz.')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        <!-- Edit Modal -->
+                        <div class="modal fade" id="editModal-@emp.Id" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-primary text-white">
+                                        <h5 class="modal-title"><i class="fa fa-pen me-2"></i>Düzenle: @emp.Name</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form asp-action="Edit" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="Id" value="@emp.Id" />
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">Ad Soyad</label>
+                                                <input type="text" name="Name" value="@emp.Name" class="form-control" required />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">Unvan</label>
+                                                <input type="text" name="Title" value="@emp.Title" class="form-control" placeholder="Ör: Dr., Hemşire..." />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label fw-semibold">
+                                                    <i class="fa fa-map-marker-alt me-1 text-info"></i>Sabit Çalışma Alanı
+                                                </label>
+                                                <select name="FixedWorkAreaId" class="form-select">
+                                                    <option value="">— Rotasyonla atansın —</option>
+                                                    @foreach (var area in workAreas)
+                                                    {
+                                                        <option value="@area.Id" selected="@(emp.FixedWorkAreaId == area.Id)">@area.Name</option>
+                                                    }
+                                                </select>
+                                                <small class="text-muted">Seçilirse bu çalışan her zaman bu alanda çalışır.</small>
+                                            </div>
+                                            <div class="form-check">
+                                                <input type="hidden" name="IsActive" value="false" />
+                                                <input class="form-check-input" type="checkbox" name="IsActive" value="true" @(emp.IsActive ? "checked" : "") id="active-@emp.Id" />
+                                                <label class="form-check-label" for="active-@emp.Id">Aktif</label>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                                            <button type="submit" class="btn btn-primary">Kaydet</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Çalışan Ekle Modal -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fa fa-user-plus me-2"></i>Yeni Çalışan Ekle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Ad Soyad <span class="text-danger">*</span></label>
+                        <input type="text" name="Name" class="form-control" required placeholder="Çalışanın adı soyadı" autofocus />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Unvan</label>
+                        <input type="text" name="Title" class="form-control" placeholder="Ör: Dr., Hemşire, Laborant..." />
+                    </div>
+                    @if (workAreas.Any())
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                <i class="fa fa-map-marker-alt me-1 text-info"></i>Sabit Çalışma Alanı
+                            </label>
+                            <select name="FixedWorkAreaId" class="form-select">
+                                <option value="">— Rotasyonla atansın —</option>
+                                @foreach (var area in workAreas)
+                                {
+                                    <option value="@area.Id">@area.Name</option>
+                                }
+                            </select>
+                            <small class="text-muted">Seçilirse bu çalışan her zaman bu alanda çalışır.</small>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save me-1"></i>Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,338 @@
+/* ═══════════════════════════════════════════════════════════════
+   NÖBET ÇİZELGESİ — Modern Mavi-Yeşil Tema
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --sky:        #0ea5e9;
+    --sky-dark:   #0284c7;
+    --emerald:    #10b981;
+    --em-dark:    #059669;
+    --bg:         #f0f9ff;
+    --surface:    #ffffff;
+    --border:     #e0f2fe;
+    --text:       #1e293b;
+    --text-muted: #64748b;
+    --radius:     12px;
+    --shadow:     0 2px 16px rgba(14,165,233,.10);
+    --shadow-lg:  0 8px 32px rgba(14,165,233,.14);
+}
+
+/* ── Temel ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(160deg, #f0f9ff 0%, #f0fdf4 60%, #f0f9ff 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main.container-fluid {
+    flex: 1;
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem;
+}
+
+/* ── Navigasyon ─────────────────────────────────────────────── */
+#mainNav {
+    background: linear-gradient(135deg, var(--sky) 0%, var(--emerald) 100%);
+    box-shadow: 0 4px 20px rgba(14,165,233,.3);
+    padding: .5rem 1.5rem;
+}
+
+.brand-icon-nav {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+.brand-title { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+.brand-sub   { font-size: .7rem; opacity: .8; line-height: 1; }
+
+#mainNav .nav-link {
+    padding: .4rem .9rem;
+    border-radius: 8px;
+    font-size: .875rem;
+    font-weight: 500;
+    color: rgba(255,255,255,.9) !important;
+    transition: background .15s, color .15s;
+}
+#mainNav .nav-link:hover,
+#mainNav .nav-link.active {
+    background: rgba(255,255,255,.18);
+    color: #fff !important;
+}
+
+.nav-user { opacity: .85; font-size: .85rem !important; }
+
+.btn-logout {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    color: #fff;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 500;
+    padding: .35rem .85rem;
+    transition: background .15s;
+}
+.btn-logout:hover { background: rgba(255,255,255,.28); color: #fff; }
+
+/* ── Sayfa Başlığı ──────────────────────────────────────────── */
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--sky-dark), var(--em-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ── Kartlar ────────────────────────────────────────────────── */
+.card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.card-header {
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0 !important;
+    font-weight: 600;
+    padding: .8rem 1.1rem;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+/* Gradient card headers */
+.card-header.bg-primary  { background: linear-gradient(135deg, var(--sky), var(--sky-dark)) !important; }
+.card-header.bg-success  { background: linear-gradient(135deg, var(--emerald), var(--em-dark)) !important; }
+.card-header.bg-info     { background: linear-gradient(135deg, #06b6d4, #0891b2) !important; }
+.card-header.bg-warning  { background: linear-gradient(135deg, #f59e0b, #d97706) !important; color: #fff !important; }
+.card-header.bg-secondary{ background: linear-gradient(135deg, #64748b, #475569) !important; }
+.card-header.bg-danger   { background: linear-gradient(135deg, #ef4444, #dc2626) !important; }
+
+/* ── İstatistik Kartları ────────────────────────────────────── */
+.stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+    border: 1px solid var(--border);
+    border-top: 4px solid transparent;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+    overflow: hidden;
+}
+.stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+.stat-card-blue::before   { background: linear-gradient(90deg,var(--sky),var(--sky-dark)); }
+.stat-card-green::before  { background: linear-gradient(90deg,var(--emerald),var(--em-dark)); }
+.stat-card-orange::before { background: linear-gradient(90deg,#f59e0b,#d97706); }
+.stat-card-purple::before { background: linear-gradient(90deg,#8b5cf6,#7c3aed); }
+
+.stat-icon { font-size: 2rem; margin-bottom: .4rem; }
+.stat-card-blue   .stat-icon { color: var(--sky); }
+.stat-card-green  .stat-icon { color: var(--emerald); }
+.stat-card-orange .stat-icon { color: #f59e0b; }
+.stat-card-purple .stat-icon { color: #8b5cf6; }
+
+.stat-value { font-size: 2rem; font-weight: 700; line-height: 1; color: var(--text); }
+.stat-label { font-size: .78rem; color: var(--text-muted); margin-top: .3rem; }
+
+/* ── Vardiya Rozetleri (soft, modern) ───────────────────────── */
+.shift-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+    letter-spacing: .3px;
+    min-width: 34px;
+}
+/* Sabah 8-16: açık mavi */
+.shift-8-16   { background: #bae6fd; color: #0369a1; }
+/* Gece Nöbet 16-8: koyu sky */
+.shift-16-8   { background: #0ea5e9; color: #fff; }
+/* Uzatılmış 8-24: amber */
+.shift-8-24   { background: #fde68a; color: #92400e; }
+/* 24 saat 8-8: rose */
+.shift-8-8    { background: #fecdd3; color: #9f1239; }
+/* Mesai: emerald */
+.shift-mesai  { background: #a7f3d0; color: #065f46; }
+/* İzin: sarı */
+.shift-izin   { background: #fef9c3; color: #854d0e; }
+/* Nöbet Ertesi: slate */
+.shift-ne     { background: #e2e8f0; color: #475569; }
+/* Tatil: light */
+.shift-tatil  { background: #f8fafc; color: #94a3b8; border: 1px solid #e2e8f0; }
+
+/* ── ÇİZELGE TABLOSU ────────────────────────────────────────── */
+.schedule-table-wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+}
+.schedule-table {
+    border-collapse: collapse;
+    min-width: 100%;
+    font-size: .78rem;
+    background: #fff;
+}
+.schedule-table th,
+.schedule-table td {
+    border: 1px solid #e2e8f0;
+    padding: 4px 3px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Yapışkan isim kolonu */
+.schedule-table .sticky-col {
+    position: sticky; left: 0; z-index: 2;
+    background: #fff;
+    min-width: 140px; max-width: 180px;
+    text-align: left; padding-left: .6rem;
+    border-right: 2px solid var(--sky);
+}
+.schedule-table thead .sticky-col {
+    background: linear-gradient(135deg, var(--sky), var(--sky-dark));
+    color: #fff; z-index: 3;
+}
+
+/* Gün başlığı */
+.schedule-table .day-header {
+    background: #e0f2fe;
+    font-weight: 700;
+    min-width: 38px;
+    padding: 4px 2px;
+    color: var(--sky-dark);
+}
+.schedule-table .day-header.weekend {
+    background: #f0fdf4;
+    color: var(--em-dark);
+}
+.schedule-table .day-header .day-abbr {
+    font-size: .62rem; font-weight: 400; opacity: .7;
+}
+
+/* Hafta sonu sütunları */
+.schedule-table td.weekend-col { background: #f0fdf4; }
+
+/* Mesaici satırı */
+.schedule-table .mesaici-row { background: #ecfdf5; }
+.schedule-table .mesaici-row .sticky-col { background: #ecfdf5; }
+
+/* İstatistik kolonları */
+.schedule-table .stat-col { background: #f8fafc; font-size: .8rem; min-width: 44px; }
+.schedule-table thead .stat-col {
+    background: linear-gradient(135deg, var(--emerald), var(--em-dark));
+    color: #fff;
+}
+.emp-name { font-weight: 600; font-size: .82rem; line-height: 1.2; }
+
+/* ── Çalışma Alanı Etiketi (çizelge hücresinde) ─────────────── */
+.area-tag {
+    font-size: .58rem;
+    font-weight: 600;
+    letter-spacing: .2px;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 0px 3px;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 44px;
+    display: block;
+    opacity: .9;
+}
+
+/* ── Form Check Card ────────────────────────────────────────── */
+.form-check-card {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .6rem .9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    background: #fafcff;
+}
+.form-check-card:hover { border-color: var(--sky); background: #e0f2fe; }
+.form-check-card.checked { border-color: var(--emerald); background: #ecfdf5; }
+.form-check-card .form-check-input  { cursor: pointer; }
+.form-check-card .form-check-label  { cursor: pointer; flex: 1; margin: 0; }
+
+/* ── Ek Mesai Satırı ────────────────────────────────────────── */
+.overtime-row {
+    padding: .5rem .7rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fafcff;
+    transition: opacity .2s;
+}
+
+/* ── Butonlar ────────────────────────────────────────────────── */
+.btn-primary   { background: linear-gradient(135deg, var(--sky), var(--sky-dark)); border: none; }
+.btn-primary:hover { background: linear-gradient(135deg, var(--sky-dark), #0369a1); border: none; }
+.btn-success   { background: linear-gradient(135deg, var(--emerald), var(--em-dark)); border: none; }
+.btn-success:hover { background: linear-gradient(135deg, var(--em-dark), #047857); border: none; }
+.btn { border-radius: 8px; font-weight: 500; }
+
+/* ── Tablo ───────────────────────────────────────────────────── */
+.table th { font-weight: 600; font-size: .85rem; }
+.table-primary { --bs-table-bg: #e0f2fe; }
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.footer-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: .7rem 1rem;
+    margin-top: auto;
+}
+
+/* ── Alert Toast ────────────────────────────────────────────── */
+.alert-toast {
+    max-width: 500px; margin: 0 auto;
+    border-radius: var(--radius); font-weight: 500;
+    border: none;
+    box-shadow: var(--shadow-lg);
+}
+.alert-success { background: #ecfdf5; color: #065f46; border-left: 4px solid var(--emerald); }
+.alert-danger  { background: #fef2f2; color: #991b1b; border-left: 4px solid #ef4444; }
+
+/* ── Legend Card ────────────────────────────────────────────── */
+.legend-card { background: #f8fafc; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 576px) {
+    .page-title { font-size: 1.15rem; }
+    .schedule-table { font-size: .7rem; }
+    .schedule-table .sticky-col { min-width: 100px; }
+    .stat-value { font-size: 1.5rem; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   YAZICI GÖRÜNÜMÜ
+   ══════════════════════════════════════════════════════════════ */
+@media print {
+    body { background: #fff !important; }
+    #mainNav, .footer-bar, .no-print, .alert-toast, #alerts-container { display: none !important; }
+    main.container-fluid { padding: 0; max-width: 100%; }
+    .schedule-table-wrapper { overflow: visible; box-shadow: none; border: none; }
+    .schedule-table th, .schedule-table td { font-size: 7pt; padding: 2px 1px; }
+    .schedule-table .sticky-col { position: relative; min-width: 90px; }
+    .card, .legend-card { box-shadow: none; }
+    .legend-card { page-break-inside: avoid; }
+}

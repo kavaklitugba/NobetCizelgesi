@@ -1,0 +1,335 @@
+@model MonthlySetupViewModel
+@{
+    ViewData["Title"] = $"Aylık Ayarlar — {Model.MonthName}";
+    var culture = new System.Globalization.CultureInfo("tr-TR");
+    var leaveTypes = new[] { "Şua", "Nikah", "Ölüm", "Hastalık", "Yıllık" };
+    var intensityLabels = new[] { "Az", "Orta" };
+}
+
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h1 class="page-title">
+                <i class="fa fa-calendar-days me-2 text-primary"></i>@Model.MonthName
+                <small class="text-muted fs-6 ms-2">Aylık Ayarlar</small>
+            </h1>
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <!-- Önceki ay -->
+            @{
+                var prevDate = new DateTime(Model.Year, Model.Month, 1).AddMonths(-1);
+                var nextDate = new DateTime(Model.Year, Model.Month, 1).AddMonths(1);
+            }
+            <a asp-action="Setup" asp-route-year="@prevDate.Year" asp-route-month="@prevDate.Month"
+               class="btn btn-outline-secondary">
+                <i class="fa fa-chevron-left"></i>
+            </a>
+            <a asp-action="Setup" asp-route-year="@nextDate.Year" asp-route-month="@nextDate.Month"
+               class="btn btn-outline-secondary">
+                <i class="fa fa-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<form asp-action="SaveSetup" method="post" id="setupForm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="year" value="@Model.Year" />
+    <input type="hidden" name="month" value="@Model.Month" />
+
+    <div class="row g-4">
+
+        <!-- ── 1. Mesaiciler ──────────────────────────────────────────────── -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <i class="fa fa-star me-2"></i>Ayın Mesaicileri
+                    <small class="ms-2 opacity-75">(Hafta içi düzenli çalışacaklar)</small>
+                </div>
+                <div class="card-body">
+                    @if (!Model.AllEmployees.Any())
+                    {
+                        <p class="text-muted">Önce çalışan ekleyin.</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-3">Seçilen kişiler hafta içi her gün mesai yapar (resmi tatiller hariç).</p>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var emp in Model.AllEmployees)
+                            {
+                                <div class="form-check form-check-card @(Model.SelectedMesaiciIds.Contains(emp.Id) ? "checked" : "")">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="mesaiciIds" value="@emp.Id"
+                                           id="m-@emp.Id"
+                                           @(Model.SelectedMesaiciIds.Contains(emp.Id) ? "checked" : "") />
+                                    <label class="form-check-label w-100" for="m-@emp.Id">
+                                        <i class="fa fa-user me-2 text-success"></i>@emp.Name
+                                        @if (!string.IsNullOrEmpty(emp.Title))
+                                        {
+                                            <small class="text-muted ms-1">(@emp.Title)</small>
+                                        }
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ── 2. Ek Mesai ───────────────────────────────────────────────── -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fa fa-clock me-2"></i>Ek Mesai Ataması
+                    <small class="ms-2 opacity-75">(Seçilmeyenler normal)</small>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        Seçilen kişilere ek çalışma günleri atanır. Ek mesailer yaklaşık eşit dağıtılır.
+                    </p>
+                    <div class="d-flex flex-column gap-2">
+                        @for (int i = 0; i < Model.OvertimeInputs.Count; i++)
+                        {
+                            var ot = Model.OvertimeInputs[i];
+                            <div class="d-flex align-items-center gap-2 overtime-row @(ot.IsSelected ? "" : "opacity-50")" id="ot-row-@ot.EmployeeId">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input ot-check" type="checkbox"
+                                           id="ot-chk-@ot.EmployeeId"
+                                           data-emp="@ot.EmployeeId"
+                                           @(ot.IsSelected ? "checked" : "") />
+                                </div>
+                                <label class="flex-grow-1" for="ot-chk-@ot.EmployeeId">
+                                    <i class="fa fa-user me-1 text-warning"></i>@ot.EmployeeName
+                                </label>
+                                @{
+                                    bool azSel   = ot.Intensity == OvertimeIntensity.Az;
+                                    bool ortaSel = ot.Intensity == OvertimeIntensity.Orta;
+                                }
+                                <select class="form-select form-select-sm w-auto ot-intensity"
+                                        id="ot-intensity-@ot.EmployeeId"
+                                        disabled="@(!ot.IsSelected)">
+                                    @if (azSel)
+                                    {
+                                        <option value="0" selected>Az</option>
+                                        <option value="1">Orta</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="0">Az</option>
+                                        <option value="1" selected>Orta</option>
+                                    }
+                                </select>
+                                <!-- Hidden inputs oluşturulacak JS ile -->
+                            </div>
+                        }
+                    </div>
+                    <!-- Ek mesai hidden inputs buraya JS ile eklenir -->
+                    <div id="ot-hidden-container"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /row -->
+
+    <!-- Kaydet Butonu -->
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <button type="submit" class="btn btn-primary btn-lg px-5">
+            <i class="fa fa-save me-2"></i>Ayarları Kaydet
+        </button>
+    </div>
+</form>
+
+<!-- ── 3. İzin Yönetimi ─────────────────────────────────────────────────── -->
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+        <span><i class="fa fa-plane-departure me-2"></i>İzin Yönetimi</span>
+        <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addLeaveModal">
+            <i class="fa fa-plus me-1"></i>İzin Ekle
+        </button>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.LeaveInputs.Any())
+        {
+            <div class="text-center text-muted py-4">
+                <i class="fa fa-plane-departure fa-2x mb-2 d-block opacity-50"></i>
+                Bu ay için izin kaydı yok.
+            </div>
+        }
+        else
+        {
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Çalışan</th>
+                        <th>İzin Türü</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th>Gün</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.LeaveInputs)
+                    {
+                        var days = (l.EndDate - l.StartDate).Days + 1;
+                        <tr>
+                            <td><i class="fa fa-user me-1 text-muted"></i>@l.EmployeeName</td>
+                            <td>
+                                <span class="badge @(l.LeaveType == LeaveType.Hastalik ? "bg-danger" : l.LeaveType == LeaveType.Sua ? "bg-warning text-dark" : "bg-secondary")">
+                                    @leaveTypes[(int)l.LeaveType]
+                                </span>
+                            </td>
+                            <td>@l.StartDate.ToString("dd.MM.yyyy")</td>
+                            <td>@l.EndDate.ToString("dd.MM.yyyy")</td>
+                            <td><span class="badge bg-light text-dark">@days gün</span></td>
+                            <td>
+                                <form asp-action="DeleteLeave" asp-route-id="@l.Id"
+                                      asp-route-year="@Model.Year" asp-route-month="@Model.Month"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('İzin kaydı silinsin mi?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<!-- ── Çizelge Oluştur ──────────────────────────────────────────────────── -->
+<div class="card shadow-sm mt-4 border-primary">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-1"><i class="fa fa-wand-magic-sparkles me-2 text-primary"></i>Çizelgeyi Oluştur</h5>
+                <p class="text-muted mb-0 small">
+                    Tüm ayarları kaydettikten sonra çizelgeyi otomatik oluşturun.
+                    Varsa eski çizelge silinir.
+                </p>
+            </div>
+            <div class="col-auto">
+                <form asp-action="Generate" method="post"
+                      onsubmit="return confirm('@Model.MonthName için çizelge oluşturulsun mu? Varsa eski çizelge silinir.')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="year" value="@Model.Year" />
+                    <input type="hidden" name="month" value="@Model.Month" />
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa fa-wand-magic-sparkles me-2"></i>Çizelge Oluştur
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- İzin Ekle Modal -->
+<div class="modal fade" id="addLeaveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fa fa-plane-departure me-2"></i>İzin Ekle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddLeave" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Çalışan <span class="text-danger">*</span></label>
+                        <select name="EmployeeId" class="form-select" required>
+                            <option value="">— Seçiniz —</option>
+                            @foreach (var emp in Model.AllEmployees)
+                            {
+                                <option value="@emp.Id">@emp.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">İzin Türü <span class="text-danger">*</span></label>
+                        <select name="LeaveType" class="form-select" required>
+                            <option value="0">Şua İzni</option>
+                            <option value="1">Nikah İzni</option>
+                            <option value="2">Ölüm İzni</option>
+                            <option value="3">Hastalık İzni</option>
+                            <option value="4">Yıllık İzin</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Başlangıç <span class="text-danger">*</span></label>
+                            <input type="date" name="StartDate" class="form-control" required
+                                   value="@(new DateTime(Model.Year, Model.Month, 1).ToString("yyyy-MM-dd"))" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Bitiş <span class="text-danger">*</span></label>
+                            <input type="date" name="EndDate" class="form-control" required
+                                   value="@(new DateTime(Model.Year, Model.Month, 1).ToString("yyyy-MM-dd"))" />
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Açıklama</label>
+                        <input type="text" name="Notes" class="form-control" placeholder="İsteğe bağlı not..." />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-info text-white"><i class="fa fa-save me-1"></i>Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Form gönderilmeden önce ek mesai hidden input'larını oluştur
+document.getElementById('setupForm').addEventListener('submit', function() {
+    buildOvertimeHiddens();
+});
+
+// Ek mesai checkbox toggle
+document.querySelectorAll('.ot-check').forEach(function(chk) {
+    chk.addEventListener('change', function() {
+        var empId = this.dataset.emp;
+        var row = document.getElementById('ot-row-' + empId);
+        var sel = document.getElementById('ot-intensity-' + empId);
+        if (this.checked) {
+            row.classList.remove('opacity-50');
+            sel.disabled = false;
+        } else {
+            row.classList.add('opacity-50');
+            sel.disabled = true;
+        }
+    });
+});
+
+// form-check-card toggle
+document.querySelectorAll('.form-check-card input').forEach(function(chk) {
+    chk.addEventListener('change', function() {
+        var card = this.closest('.form-check-card');
+        if (this.checked) card.classList.add('checked');
+        else card.classList.remove('checked');
+    });
+});
+
+function buildOvertimeHiddens() {
+    var container = document.getElementById('ot-hidden-container');
+    container.innerHTML = '';
+    document.querySelectorAll('.ot-check:checked').forEach(function(chk) {
+        var empId = chk.dataset.emp;
+        var intensity = document.getElementById('ot-intensity-' + empId).value;
+        var h1 = document.createElement('input');
+        h1.type = 'hidden'; h1.name = 'overtimeEmpIds'; h1.value = empId;
+        var h2 = document.createElement('input');
+        h2.type = 'hidden'; h2.name = 'overtimeIntensities'; h2.value = intensity;
+        container.appendChild(h1);
+        container.appendChild(h2);
+    });
+}
+</script>
+}

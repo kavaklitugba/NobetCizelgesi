@@ -1,0 +1,48 @@
+@model List<dynamic>
+@{
+    ViewData["Title"] = "Geçmiş Çizelgeler";
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title"><i class="fa fa-clock-rotate-left me-2 text-primary"></i>Geçmiş Çizelgeler</h1>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center text-muted py-5">
+        <i class="fa fa-folder-open fa-4x mb-3 d-block opacity-25"></i>
+        <p>Henüz oluşturulmuş bir çizelge yok.</p>
+        <a asp-controller="Schedule" asp-action="Index" class="btn btn-primary">
+            <i class="fa fa-plus me-2"></i>İlk Çizelgeyi Oluştur
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var m in Model)
+        {
+            <div class="col-md-4 col-sm-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fa fa-calendar-check text-primary me-2"></i>@m.Name
+                        </h5>
+                        <div class="d-flex gap-2 mt-3">
+                            <a asp-controller="Schedule" asp-action="View"
+                               asp-route-year="@m.Year" asp-route-month="@m.Month"
+                               class="btn btn-outline-primary flex-fill">
+                                <i class="fa fa-eye me-1"></i>Görüntüle
+                            </a>
+                            <a asp-controller="Schedule" asp-action="Export"
+                               asp-route-year="@m.Year" asp-route-month="@m.Month"
+                               class="btn btn-outline-success flex-fill">
+                                <i class="fa fa-file-excel me-1"></i>Excel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
